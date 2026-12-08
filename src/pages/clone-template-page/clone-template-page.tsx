@@ -6,8 +6,10 @@ import { convertTemplateToNewDiagram } from '@/templates-data/template-utils';
 import type { Diagram } from '@/lib/domain/diagram';
 import { useStorage } from '@/hooks/use-storage';
 import { LocalConfigProvider } from '@/context/local-config-context/local-config-provider';
-import { StorageProvider } from '@/context/storage-context/storage-provider';
+import { AppStorageProvider } from '@/context/storage-context/app-storage-provider';
 import { ThemeProvider } from '@/context/theme-context/theme-provider';
+import { SERVER_MODE } from '@/lib/env';
+import { generateDiagramId } from '@/lib/utils';
 
 export const CloneTemplateComponent: React.FC = () => {
     const navigate = useNavigate();
@@ -27,7 +29,11 @@ export const CloneTemplateComponent: React.FC = () => {
         }
 
         clonedBefore.current = true;
-        const diagram = convertTemplateToNewDiagram(template);
+        const templateDiagram = convertTemplateToNewDiagram(template);
+        // Template ids are fixed; on a shared server every clone needs its own id.
+        const diagram = SERVER_MODE
+            ? { ...templateDiagram, id: generateDiagramId() }
+            : templateDiagram;
 
         await deleteDiagram(diagram.id);
 
@@ -59,10 +65,10 @@ export const CloneTemplateComponent: React.FC = () => {
 
 export const CloneTemplatePage: React.FC = () => (
     <LocalConfigProvider>
-        <StorageProvider>
+        <AppStorageProvider>
             <ThemeProvider>
                 <CloneTemplateComponent />
             </ThemeProvider>
-        </StorageProvider>
+        </AppStorageProvider>
     </LocalConfigProvider>
 );

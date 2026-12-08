@@ -2,6 +2,7 @@ import React, { useCallback } from 'react';
 import ChartDBLogo from '@/assets/logo-2.png';
 import { DiagramName } from './diagram-name';
 import { LanguageNav } from './language-nav/language-nav';
+import { ServerControls } from './server-controls';
 import { Menu } from './menu/menu';
 import { Button } from '@/components/button/button';
 import { useSidebar } from '@/components/sidebar/use-sidebar';
@@ -49,6 +50,7 @@ export const TopNavbarMobile: React.FC<TopNavbarMobileProps> = () => {
                     </div>
 
                     <div className="flex items-center gap-2">
+                        <ServerControls />
                         {renderStars()}
                         <LanguageNav />
                     </div>

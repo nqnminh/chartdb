@@ -25,3 +25,5 @@ dist-ssr
 
 .env
 stats/
+# Self-hosted server data (SQLite)
+data/

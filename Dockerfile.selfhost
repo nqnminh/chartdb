@@ -1,0 +1,38 @@
+# Self-hosted ChartDB: frontend + auth/storage API in a single Node container.
+# Data lives in a SQLite file under /data (mount a volume there).
+
+FROM node:24-alpine AS builder
+
+WORKDIR /usr/src/app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY . .
+
+# Runtime values (SERVER_MODE, OpenAI settings, ...) are served by the Node server via /config.js.
+RUN npm run build
+
+FROM node:24-alpine AS production
+
+ENV NODE_ENV=production \
+    PORT=3000 \
+    DATA_DIR=/data \
+    STATIC_DIR=/app/dist
+
+WORKDIR /app
+
+COPY --from=builder /usr/src/app/dist ./dist
+COPY server/package.json ./server/package.json
+COPY server/src ./server/src
+
+RUN mkdir -p /data && chown node:node /data
+USER node
+
+VOLUME ["/data"]
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \
+    CMD wget -qO- http://127.0.0.1:3000/healthz || exit 1
+
+CMD ["node", "--disable-warning=ExperimentalWarning", "server/src/index.ts"]

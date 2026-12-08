@@ -6,12 +6,14 @@ import { examples } from './examples-data/examples-data';
 import { ExampleCard } from './example-card';
 import { useTheme } from '@/hooks/use-theme';
 import { LocalConfigProvider } from '@/context/local-config-context/local-config-provider';
-import { StorageProvider } from '@/context/storage-context/storage-provider';
+import { AppStorageProvider } from '@/context/storage-context/app-storage-provider';
 import { ThemeProvider } from '@/context/theme-context/theme-provider';
 import { Helmet } from 'react-helmet-async';
 import { useNavigate } from 'react-router-dom';
 import { useStorage } from '@/hooks/use-storage';
 import type { Diagram } from '@/lib/domain/diagram';
+import { SERVER_MODE } from '@/lib/env';
+import { generateDiagramId } from '@/lib/utils';
 
 const ExamplesPageComponent: React.FC = () => {
     const { effectiveTheme } = useTheme();
@@ -24,7 +26,10 @@ const ExamplesPageComponent: React.FC = () => {
                 return;
             }
             setLoadingExampleId(example.id);
-            const { diagram } = example;
+            // Example ids are fixed; on a shared server every copy needs its own id.
+            const diagram = SERVER_MODE
+                ? { ...example.diagram, id: generateDiagramId() }
+                : example.diagram;
             const { id } = diagram;
 
             await deleteDiagram(id);
@@ -108,10 +113,10 @@ const ExamplesPageComponent: React.FC = () => {
 
 export const ExamplesPage: React.FC = () => (
     <LocalConfigProvider>
-        <StorageProvider>
+        <AppStorageProvider>
             <ThemeProvider>
                 <ExamplesPageComponent />
             </ThemeProvider>
-        </StorageProvider>
+        </AppStorageProvider>
     </LocalConfigProvider>
 );

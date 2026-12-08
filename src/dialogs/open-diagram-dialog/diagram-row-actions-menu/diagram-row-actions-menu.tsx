@@ -28,7 +28,7 @@ export const DiagramRowActionsMenu: React.FC<DiagramRowActionsMenuProps> = ({
     numberOfDiagrams,
 }) => {
     const { diagramId } = useChartDB();
-    const { deleteDiagram, addDiagram } = useStorage();
+    const { deleteDiagram, addDiagram, getDiagram } = useStorage();
     const { t } = useTranslation();
 
     const onDelete = useCallback(async () => {
@@ -41,7 +41,17 @@ export const DiagramRowActionsMenu: React.FC<DiagramRowActionsMenuProps> = ({
     }, [deleteDiagram, diagram.id, diagramId, refetch, numberOfDiagrams]);
 
     const onDuplicate = useCallback(async () => {
-        const duplicatedDiagram = cloneDiagram(diagram);
+        // List rows may only carry metadata (server mode), so load the full diagram first.
+        const fullDiagram =
+            (await getDiagram(diagram.id, {
+                includeTables: true,
+                includeRelationships: true,
+                includeDependencies: true,
+                includeAreas: true,
+                includeCustomTypes: true,
+                includeNotes: true,
+            })) ?? diagram;
+        const duplicatedDiagram = cloneDiagram(fullDiagram);
 
         const diagramToAdd = duplicatedDiagram.diagram;
 
@@ -53,7 +63,7 @@ export const DiagramRowActionsMenu: React.FC<DiagramRowActionsMenuProps> = ({
 
         addDiagram({ diagram: diagramToAdd });
         refetch();
-    }, [addDiagram, refetch, diagram]);
+    }, [addDiagram, getDiagram, refetch, diagram]);
 
     return (
         <DropdownMenu>

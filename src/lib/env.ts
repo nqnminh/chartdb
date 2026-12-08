@@ -12,3 +12,6 @@ export const HIDE_CHARTDB_CLOUD: boolean =
 export const DISABLE_ANALYTICS: boolean =
     (window?.env?.DISABLE_ANALYTICS ??
         import.meta.env.VITE_DISABLE_ANALYTICS) === 'true';
+// Self-hosted backend mode: authentication + diagrams stored on the ChartDB server.
+export const SERVER_MODE: boolean =
+    (window?.env?.SERVER_MODE ?? import.meta.env.VITE_SERVER_MODE) === 'true';

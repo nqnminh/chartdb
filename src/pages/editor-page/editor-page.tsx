@@ -7,7 +7,7 @@ import { useLocalConfig } from '@/hooks/use-local-config';
 import { FullScreenLoaderProvider } from '@/context/full-screen-spinner-context/full-screen-spinner-provider';
 import { LayoutProvider } from '@/context/layout-context/layout-provider';
 import { LocalConfigProvider } from '@/context/local-config-context/local-config-provider';
-import { StorageProvider } from '@/context/storage-context/storage-provider';
+import { AppStorageProvider } from '@/context/storage-context/app-storage-provider';
 import { ConfigProvider } from '@/context/config-context/config-provider';
 import { RedoUndoStackProvider } from '@/context/history-context/redo-undo-stack-provider';
 import { ChartDBProvider } from '@/context/chartdb-context/chartdb-provider';
@@ -25,7 +25,21 @@ import { HIDE_CHARTDB_CLOUD } from '@/lib/env';
 import { useDiagramLoader } from './use-diagram-loader';
 import { DiffProvider } from '@/context/diff-context/diff-provider';
 import { TopNavbarMock } from './top-navbar/top-navbar-mock';
+import { useParams } from 'react-router-dom';
+import { useServerSync } from '@/hooks/use-server-sync';
 import { DiagramFilterProvider } from '@/context/diagram-filter-context/diagram-filter-provider';
+
+// Diagrams owned by someone else open read-only when running against the server.
+const ServerAwareChartDBProvider: React.FC<React.PropsWithChildren> = ({
+    children,
+}) => {
+    const { diagramId } = useParams<{ diagramId: string }>();
+    const { enabled, metas } = useServerSync();
+    const meta = diagramId ? metas[diagramId] : undefined;
+    const readonly = enabled && meta && !meta.isOwner ? true : undefined;
+
+    return <ChartDBProvider readonly={readonly}>{children}</ChartDBProvider>;
+};
 
 const OPEN_STAR_US_AFTER_SECONDS = 30;
 const SHOW_STAR_US_AGAIN_AFTER_DAYS = 1;
@@ -116,11 +130,11 @@ export const EditorPage: React.FC = () => (
         <ThemeProvider>
             <FullScreenLoaderProvider>
                 <LayoutProvider>
-                    <StorageProvider>
+                    <AppStorageProvider>
                         <ConfigProvider>
                             <RedoUndoStackProvider>
                                 <DiffProvider>
-                                    <ChartDBProvider>
+                                    <ServerAwareChartDBProvider>
                                         <DiagramFilterProvider>
                                             <HistoryProvider>
                                                 <ReactFlowProvider>
@@ -138,11 +152,11 @@ export const EditorPage: React.FC = () => (
                                                 </ReactFlowProvider>
                                             </HistoryProvider>
                                         </DiagramFilterProvider>
-                                    </ChartDBProvider>
+                                    </ServerAwareChartDBProvider>
                                 </DiffProvider>
                             </RedoUndoStackProvider>
                         </ConfigProvider>
-                    </StorageProvider>
+                    </AppStorageProvider>
                 </LayoutProvider>
             </FullScreenLoaderProvider>
         </ThemeProvider>
