@@ -43,3 +43,6 @@ spec/
 
 # Ignore coverage output
 coverage
+
+# Self-hosted server data
+data

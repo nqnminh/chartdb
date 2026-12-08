@@ -25,6 +25,12 @@ export default defineConfig({
             ],
         }),
     ],
+    server: {
+        // Self-hosted backend (npm run server:dev). Enable with VITE_SERVER_MODE=true.
+        proxy: {
+            '/api': 'http://localhost:3000',
+        },
+    },
     resolve: {
         alias: {
             '@': path.resolve(__dirname, './src'),

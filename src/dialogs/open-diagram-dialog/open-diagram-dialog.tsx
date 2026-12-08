@@ -1,4 +1,7 @@
 import { Button } from '@/components/button/button';
+import { Lock } from 'lucide-react';
+import { useServerSync } from '@/hooks/use-server-sync';
+import type { ServerDiagramMeta } from '@/lib/server/api-client';
 import { DiagramIcon } from '@/components/diagram-icon/diagram-icon';
 import {
     Dialog,
@@ -29,6 +32,22 @@ import type { BaseDialogProps } from '../common/base-dialog-props';
 import { useDebounce } from '@/hooks/use-debounce';
 import { DiagramRowActionsMenu } from './diagram-row-actions-menu/diagram-row-actions-menu';
 
+const DiagramOwner: React.FC<{ meta?: ServerDiagramMeta }> = ({ meta }) => {
+    if (!meta) {
+        return (
+            <span className="text-xs text-muted-foreground">
+                This browser only
+            </span>
+        );
+    }
+    return (
+        <span className="flex items-center gap-1 text-xs">
+            {meta.visibility === 'private' ? <Lock className="size-3" /> : null}
+            {meta.isOwner ? 'You' : meta.ownerEmail}
+        </span>
+    );
+};
+
 export interface OpenDiagramDialogProps extends BaseDialogProps {
     canClose?: boolean;
 }
@@ -42,6 +61,7 @@ export const OpenDiagramDialog: React.FC<OpenDiagramDialogProps> = ({
     const { updateConfig } = useConfig();
     const navigate = useNavigate();
     const { listDiagrams } = useStorage();
+    const serverSync = useServerSync();
     const [diagrams, setDiagrams] = useState<Diagram[]>([]);
     const [selectedDiagramId, setSelectedDiagramId] = useState<
         string | undefined
@@ -168,6 +188,9 @@ export const OpenDiagramDialog: React.FC<OpenDiagramDialogProps> = ({
                                             'open_diagram_dialog.table_columns.tables_count'
                                         )}
                                     </TableHead>
+                                    {serverSync.enabled ? (
+                                        <TableHead>Owner</TableHead>
+                                    ) : null}
                                     <TableHead />
                                 </TableRow>
                             </TableHeader>
@@ -222,8 +245,21 @@ export const OpenDiagramDialog: React.FC<OpenDiagramDialogProps> = ({
                                             {diagram.updatedAt.toLocaleString()}
                                         </TableCell>
                                         <TableCell className="text-center">
-                                            {diagram.tables?.length}
+                                            {diagram.tables?.length ??
+                                                serverSync.metas[diagram.id]
+                                                    ?.tableCount}
                                         </TableCell>
+                                        {serverSync.enabled ? (
+                                            <TableCell>
+                                                <DiagramOwner
+                                                    meta={
+                                                        serverSync.metas[
+                                                            diagram.id
+                                                        ]
+                                                    }
+                                                />
+                                            </TableCell>
+                                        ) : null}
                                         <TableCell className="items-center p-0 pr-1 text-right">
                                             <DiagramRowActionsMenu
                                                 diagram={diagram}

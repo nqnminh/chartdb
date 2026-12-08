@@ -1,0 +1,23 @@
+services:
+    chartdb:
+        build:
+            context: .
+            dockerfile: Dockerfile.selfhost
+        restart: unless-stopped
+        ports:
+            - '8080:3000'
+        environment:
+            # Only these email domains can register (comma separated).
+            ALLOWED_EMAIL_DOMAINS: example.com
+            # Bootstrap admin, created on first start if no admin exists.
+            ADMIN_EMAIL: admin@example.com
+            ADMIN_PASSWORD: change-me-please
+            # Set to "true" when served over HTTPS.
+            COOKIE_SECURE: 'false'
+            # Optional: AI-assisted SQL export.
+            # OPENAI_API_KEY: ''
+        volumes:
+            - chartdb-data:/data
+
+volumes:
+    chartdb-data:
