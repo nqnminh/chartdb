@@ -1,7 +1,12 @@
 # Self-hosted ChartDB: frontend + auth/storage API in a single Node container.
 # Data lives in a SQLite file under /data (mount a volume there).
 
-FROM node:24-alpine AS builder
+# The build output (dist/) is static and architecture independent, so the builder runs natively
+# on the build machine instead of under emulation (e.g. building linux/amd64 on Apple Silicon).
+FROM --platform=$BUILDPLATFORM node:24-alpine AS builder
+
+# lint + tsc + vite on this codebase need more than Node's default heap.
+ENV NODE_OPTIONS=--max-old-space-size=4096
 
 WORKDIR /usr/src/app
 
